@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(flutter doctor:*)",
+      "Bash(flutter analyze:*)",
+      "Bash(flutter:*)",
+      "Bash(curl:*)",
+      "Bash(powershell.exe:*)",
+      "Bash(yes:*)"
+    ]
+  }
+}
