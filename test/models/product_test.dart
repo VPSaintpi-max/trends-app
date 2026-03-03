@@ -10,6 +10,7 @@ void main() {
     'description': 'A great product',
     'price': 29.99,
     'source_url': 'https://amazon.com/test',
+    'source': 'amazon',
     'images': ['https://img.com/1.jpg'],
     'video_url': null,
     'trend_score': 90,
@@ -31,6 +32,29 @@ void main() {
     test('parses images list', () {
       final p = Product.fromJson(baseProductJson);
       expect(p.images, ['https://img.com/1.jpg']);
+    });
+
+    test('parses amazon source', () {
+      final p = Product.fromJson(baseProductJson);
+      expect(p.source, ProductSource.amazon);
+      expect(p.sourceLabel, '🛒 Amazon');
+    });
+
+    test('parses temu source', () {
+      final p = Product.fromJson({...baseProductJson, 'source': 'temu'});
+      expect(p.source, ProductSource.temu);
+      expect(p.sourceLabel, '🛍️ Temu');
+    });
+
+    test('parses aliexpress source', () {
+      final p = Product.fromJson({...baseProductJson, 'source': 'aliexpress'});
+      expect(p.source, ProductSource.aliexpress);
+      expect(p.sourceLabel, '🧧 AliExpress');
+    });
+
+    test('unknown source fallback', () {
+      final p = Product.fromJson({...baseProductJson, 'source': null});
+      expect(p.source, ProductSource.unknown);
     });
   });
 

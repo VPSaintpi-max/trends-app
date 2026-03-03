@@ -1,9 +1,12 @@
+enum ProductSource { amazon, aliexpress, temu, unknown }
+
 class Product {
   final String id;
   final String title;
   final String description;
   final double price;
   final String sourceUrl;
+  final ProductSource source;
   final List<String> images;
   final String? videoUrl;
   final int trendScore;
@@ -16,6 +19,7 @@ class Product {
     required this.description,
     required this.price,
     required this.sourceUrl,
+    required this.source,
     required this.images,
     this.videoUrl,
     required this.trendScore,
@@ -29,12 +33,40 @@ class Product {
         description: (json['description'] as String?) ?? '',
         price: (json['price'] as num).toDouble(),
         sourceUrl: json['source_url'] as String,
+        source: _parseSource(json['source'] as String?),
         images: List<String>.from(json['images'] as List),
         videoUrl: json['video_url'] as String?,
         trendScore: json['trend_score'] as int,
         rating: (json['rating'] as num).toDouble(),
         scoredAt: DateTime.parse(json['scored_at'] as String),
       );
+
+  static ProductSource _parseSource(String? value) {
+    switch (value) {
+      case 'amazon':
+        return ProductSource.amazon;
+      case 'aliexpress':
+        return ProductSource.aliexpress;
+      case 'temu':
+        return ProductSource.temu;
+      default:
+        return ProductSource.unknown;
+    }
+  }
+
+  // Иконка платформы-источника
+  String get sourceLabel {
+    switch (source) {
+      case ProductSource.amazon:
+        return '🛒 Amazon';
+      case ProductSource.aliexpress:
+        return '🧧 AliExpress';
+      case ProductSource.temu:
+        return '🛍️ Temu';
+      default:
+        return '🏪 Store';
+    }
+  }
 
   // 🚀 86-100 | 🟢 61-85 | 🟡 31-60 | 🔴 1-30
   String get scoreTier {

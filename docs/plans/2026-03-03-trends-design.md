@@ -5,7 +5,7 @@
 ## 1. Concept
 
 A full e-commerce mobile app where the owner acts as a middleman.
-At startup, AI finds trending products from Amazon and AliExpress, generates video ads, and presents them in a TikTok-style feed. Customers browse, pay, and order directly in the app.
+At startup, AI finds trending products from Amazon, AliExpress, and Temu, generates video ads, and presents them in a TikTok-style feed. Customers browse, pay, and order directly in the app.
 
 ## 2. Tech Stack
 
@@ -21,7 +21,7 @@ At startup, AI finds trending products from Amazon and AliExpress, generates vid
 | Media Storage | Supabase Storage |
 | Video Generation | FFmpeg (fluent-ffmpeg on Node.js) |
 | Payments | Stripe |
-| Trend Sources | Amazon PA API + AliExpress Affiliate API + Google Trends |
+| Trend Sources | Amazon PA API + AliExpress Affiliate API + Temu Affiliate API + Google Trends |
 
 ## 3. App Screens
 
@@ -61,6 +61,7 @@ At startup, AI finds trending products from Amazon and AliExpress, generates vid
 ### TrendService (runs every 6 hours)
 - **Amazon Product Advertising API** — Bestsellers + Movers & Shakers by category
 - **AliExpress Affiliate API** — Hot products / top sales
+- **Temu Affiliate API** — Viral/trending products (ultra-low source price = high margin)
 - **Google Trends API** — Search interest for product keywords
 - Scores top 50 products and saves to Supabase
 
@@ -82,12 +83,13 @@ TREND SCORE = (A × 0.35) + (B × 0.25) + (C × 0.25) + (D × 0.15)
 
 | Factor | Source | Weight |
 |--------|--------|--------|
-| A — Sales Growth | Amazon Movers & Shakers + AliExpress | 35% |
-| B — Review Velocity | Amazon PA API + AliExpress | 25% |
+| A — Sales Growth | Amazon Movers & Shakers + AliExpress + Temu | 35% |
+| B — Review Velocity | Amazon PA API + AliExpress + Temu | 25% |
 | C — Search Interest | Google Trends | 25% |
-| D — Rating | Amazon + AliExpress average | 15% |
+| D — Rating | Amazon + AliExpress + Temu average | 15% |
 
-If a product exists on both platforms, the score is averaged for higher accuracy.
+If a product exists on multiple platforms, the score is averaged for higher accuracy.
+**Temu bonus:** +5 points if product is in Temu Top-100 (viral signal).
 
 ### Score Tiers
 
@@ -129,5 +131,13 @@ cart_items
 ## 7. Business Model
 
 - Customer pays full price in the app (Stripe)
-- Owner manually fulfills order from Amazon/AliExpress at source price
+- Owner fulfills order from the cheapest source platform
+
+| Source | Avg. Margin | Speed |
+|--------|------------|-------|
+| Amazon | 20–40% | Fast (Prime) |
+| AliExpress | 40–70% | Medium (7–21d) |
+| Temu | 50–80% | Medium (7–14d) |
+
 - Profit = App price - Source price - Delivery costs
+- **Best strategy:** source from Temu (cheapest), sell at AliExpress price = max margin
