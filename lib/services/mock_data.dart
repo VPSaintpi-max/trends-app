@@ -140,6 +140,60 @@ class MockData {
         ),
       ];
 
+        // ── Wildberries products ─────────────────────────────────
+        Product(
+          id: '9',
+          title: 'Electric Foot Massager Shiatsu',
+          description:
+              'Deep kneading shiatsu massage. Heat function. 3 intensity levels. Relieves foot pain and fatigue after long days.',
+          price: 44.99,
+          sourceUrl: 'https://www.wildberries.ru/catalog/9/detail.aspx',
+          source: ProductSource.wildberries,
+          images: [
+            'https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=800',
+            'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=800',
+          ],
+          videoUrl: null,
+          trendScore: 91,
+          rating: 4.7,
+          scoredAt: DateTime.now(),
+        ),
+        Product(
+          id: '10',
+          title: 'Silicone Cooking Utensils Set 12pcs',
+          description:
+              'Heat resistant up to 480°F. Non-stick safe. Dishwasher safe. Ergonomic handles. Complete kitchen set.',
+          price: 27.99,
+          sourceUrl: 'https://www.wildberries.ru/catalog/10/detail.aspx',
+          source: ProductSource.wildberries,
+          images: [
+            'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800',
+            'https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?w=800',
+          ],
+          videoUrl: null,
+          trendScore: 83,
+          rating: 4.6,
+          scoredAt: DateTime.now(),
+        ),
+        Product(
+          id: '11',
+          title: 'Pet Hair Remover Roller',
+          description:
+              'Self-cleaning lint roller. Removes pet hair from clothes, furniture, car seats. No refills needed. Eco-friendly.',
+          price: 16.99,
+          sourceUrl: 'https://www.wildberries.ru/catalog/11/detail.aspx',
+          source: ProductSource.wildberries,
+          images: [
+            'https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=800',
+            'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=800',
+          ],
+          videoUrl: null,
+          trendScore: 69,
+          rating: 4.5,
+          scoredAt: DateTime.now(),
+        ),
+      ];
+
   static Product getById(String id) =>
       products.firstWhere((p) => p.id == id, orElse: () => products.first);
 }

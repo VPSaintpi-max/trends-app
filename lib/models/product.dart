@@ -1,4 +1,4 @@
-enum ProductSource { amazon, aliexpress, temu, unknown }
+enum ProductSource { amazon, aliexpress, temu, wildberries, unknown }
 
 class Product {
   final String id;
@@ -49,12 +49,14 @@ class Product {
         return ProductSource.aliexpress;
       case 'temu':
         return ProductSource.temu;
+      case 'wildberries':
+        return ProductSource.wildberries;
       default:
         return ProductSource.unknown;
     }
   }
 
-  // Иконка платформы-источника
+  // Внутреннее использование (скрыто от клиентов)
   String get sourceLabel {
     switch (source) {
       case ProductSource.amazon:
@@ -63,6 +65,8 @@ class Product {
         return '🧧 AliExpress';
       case ProductSource.temu:
         return '🛍️ Temu';
+      case ProductSource.wildberries:
+        return '🫐 Wildberries';
       default:
         return '🏪 Store';
     }

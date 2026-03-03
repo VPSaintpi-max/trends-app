@@ -52,6 +52,12 @@ void main() {
       expect(p.sourceLabel, '🧧 AliExpress');
     });
 
+    test('parses wildberries source', () {
+      final p = Product.fromJson({...baseProductJson, 'source': 'wildberries'});
+      expect(p.source, ProductSource.wildberries);
+      expect(p.sourceLabel, '🫐 Wildberries');
+    });
+
     test('unknown source fallback', () {
       final p = Product.fromJson({...baseProductJson, 'source': null});
       expect(p.source, ProductSource.unknown);

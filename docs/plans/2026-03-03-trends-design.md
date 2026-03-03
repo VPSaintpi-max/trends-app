@@ -21,7 +21,7 @@ At startup, AI finds trending products from Amazon, AliExpress, and Temu, genera
 | Media Storage | Supabase Storage |
 | Video Generation | FFmpeg (fluent-ffmpeg on Node.js) |
 | Payments | Stripe |
-| Trend Sources | Amazon PA API + AliExpress Affiliate API + Temu Affiliate API + Google Trends |
+| Trend Sources | Amazon PA API + AliExpress Affiliate API + Temu Affiliate API + Wildberries API + Google Trends |
 
 ## 3. App Screens
 
@@ -62,6 +62,7 @@ At startup, AI finds trending products from Amazon, AliExpress, and Temu, genera
 - **Amazon Product Advertising API** — Bestsellers + Movers & Shakers by category
 - **AliExpress Affiliate API** — Hot products / top sales
 - **Temu Affiliate API** — Viral/trending products (ultra-low source price = high margin)
+- **Wildberries API** — Popular products from Russia/CIS market (wildberries.ru)
 - **Google Trends API** — Search interest for product keywords
 - Scores top 50 products and saves to Supabase
 
@@ -138,6 +139,7 @@ cart_items
 | Amazon | 20–40% | Fast (Prime) |
 | AliExpress | 40–70% | Medium (7–21d) |
 | Temu | 50–80% | Medium (7–14d) |
+| Wildberries | 30–60% | Fast in RU/CIS (1–5d) |
 
 - Profit = App price - Source price - Delivery costs
 - **Best strategy:** source from Temu (cheapest), sell at AliExpress price = max margin
