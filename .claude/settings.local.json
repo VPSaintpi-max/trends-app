@@ -6,7 +6,12 @@
       "Bash(flutter:*)",
       "Bash(curl:*)",
       "Bash(powershell.exe:*)",
-      "Bash(yes:*)"
+      "Bash(yes:*)",
+      "WebFetch(domain:pub.dev)",
+      "WebSearch",
+      "Bash(rm:*)",
+      "Bash(powershell:*)",
+      "Bash(mkdir:*)"
     ]
   }
 }

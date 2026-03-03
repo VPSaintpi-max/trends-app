@@ -1,4 +1,4 @@
-# flutter_application_1
+# trends
 
 A new Flutter project.
 
