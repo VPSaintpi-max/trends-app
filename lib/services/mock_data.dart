@@ -2,6 +2,7 @@ import '../models/product.dart';
 
 class MockData {
   static List<Product> get products => [
+        // ── Temu ─────────────────────────────────────────────────
         Product(
           id: '1',
           title: 'Magnetic Phone Holder for Car',
@@ -19,6 +20,7 @@ class MockData {
           rating: 4.8,
           scoredAt: DateTime.now(),
         ),
+        // ── AliExpress ───────────────────────────────────────────
         Product(
           id: '2',
           title: 'LED Strip Lights 10M RGB',
@@ -36,6 +38,7 @@ class MockData {
           rating: 4.6,
           scoredAt: DateTime.now(),
         ),
+        // ── Amazon ───────────────────────────────────────────────
         Product(
           id: '3',
           title: 'Portable Blender USB Rechargeable',
@@ -138,9 +141,7 @@ class MockData {
           rating: 4.1,
           scoredAt: DateTime.now(),
         ),
-      ];
-
-        // ── Wildberries products ─────────────────────────────────
+        // ── Wildberries ──────────────────────────────────────────
         Product(
           id: '9',
           title: 'Electric Foot Massager Shiatsu',
