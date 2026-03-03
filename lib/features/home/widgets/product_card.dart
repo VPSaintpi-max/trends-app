@@ -63,13 +63,10 @@ class ProductCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Top row: Score + Source
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _ScoreBadge(product: product),
-                    _SourceBadge(product: product),
-                  ],
+                // Top row: Score badge only (source hidden from customers)
+                Align(
+                  alignment: Alignment.topLeft,
+                  child: _ScoreBadge(product: product),
                 ),
 
                 const Spacer(),
@@ -189,25 +186,7 @@ class _ScoreBadge extends StatelessWidget {
   }
 }
 
-class _SourceBadge extends StatelessWidget {
-  final Product product;
-  const _SourceBadge({required this.product});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: Colors.black45,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        product.sourceLabel,
-        style: const TextStyle(color: Colors.white70, fontSize: 12),
-      ),
-    );
-  }
-}
+// Source intentionally hidden from customers
 
 class _AddToCartButton extends StatefulWidget {
   final VoidCallback onTap;

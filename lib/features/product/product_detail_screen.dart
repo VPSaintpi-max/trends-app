@@ -157,12 +157,10 @@ class _ProductInfo extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       sliver: SliverList(
         delegate: SliverChildListDelegate([
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _ScorePill(product: product),
-              _SourcePill(product: product),
-            ],
+          // Score only — source hidden from customers
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _ScorePill(product: product),
           ).animate().fadeIn(duration: 400.ms),
 
           const SizedBox(height: 14),
@@ -357,25 +355,7 @@ class _ScorePill extends StatelessWidget {
   }
 }
 
-class _SourcePill extends StatelessWidget {
-  final Product product;
-  const _SourcePill({required this.product});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        product.sourceLabel,
-        style: const TextStyle(color: Colors.white70, fontSize: 12),
-      ),
-    );
-  }
-}
+// _SourcePill removed — source hidden from customers
 
 class _DeliveryInfo extends StatelessWidget {
   @override
