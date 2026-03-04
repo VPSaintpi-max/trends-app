@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -153,9 +154,10 @@ class ProfileScreen extends StatelessWidget {
                 style: TextStyle(color: Colors.white54)),
           ),
           TextButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(context);
-              context.go('/');
+              await Supabase.instance.client.auth.signOut();
+              if (context.mounted) context.go('/');
             },
             child: const Text('Sign Out',
                 style: TextStyle(
@@ -173,6 +175,10 @@ class ProfileScreen extends StatelessWidget {
 class _AvatarSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final user = Supabase.instance.client.auth.currentUser;
+    final email = user?.email ?? 'user@trends.app';
+    final initial = email[0].toUpperCase();
+
     return Container(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -190,10 +196,10 @@ class _AvatarSection extends StatelessWidget {
                     end: Alignment.bottomRight,
                   ),
                 ),
-                child: const Center(
+                child: Center(
                   child: Text(
-                    'T',
-                    style: TextStyle(
+                    initial,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 36,
                       fontWeight: FontWeight.bold,
@@ -218,17 +224,17 @@ class _AvatarSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          const Text(
-            'Trends User',
-            style: TextStyle(
+          Text(
+            user?.userMetadata?['full_name'] as String? ?? 'Trends User',
+            style: const TextStyle(
                 color: Colors.white,
                 fontSize: 20,
                 fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'user@trends.app',
-            style: TextStyle(color: Colors.white38, fontSize: 14),
+          Text(
+            email,
+            style: const TextStyle(color: Colors.white38, fontSize: 14),
           ),
         ],
       ),

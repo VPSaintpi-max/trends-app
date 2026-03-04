@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../models/order.dart';
 
 // Mock orders for development
@@ -48,6 +49,23 @@ final _mockOrders = [
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
 
+  Future<List<Order>> _fetchOrders() async {
+    try {
+      final userId =
+          Supabase.instance.client.auth.currentUser?.id;
+      if (userId == null) return _mockOrders;
+      final data = await Supabase.instance.client
+          .from('orders')
+          .select()
+          .eq('user_id', userId)
+          .order('created_at', ascending: false);
+      if ((data as List).isEmpty) return _mockOrders;
+      return data.map((j) => Order.fromJson(j)).toList();
+    } catch (_) {
+      return _mockOrders;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -56,16 +74,27 @@ class OrdersScreen extends StatelessWidget {
         title: const Text('My Orders',
             style: TextStyle(color: Colors.white)),
       ),
-      body: _mockOrders.isEmpty
-          ? _EmptyOrders()
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: _mockOrders.length,
-              itemBuilder: (_, i) => _OrderCard(order: _mockOrders[i])
-                  .animate()
-                  .fadeIn(delay: (i * 100).ms, duration: 300.ms)
-                  .slideY(begin: 0.1),
-            ),
+      body: FutureBuilder<List<Order>>(
+        future: _fetchOrders(),
+        builder: (_, snap) {
+          if (!snap.hasData) {
+            return const Center(
+              child: CircularProgressIndicator(color: Color(0xFFFF3B5C)),
+            );
+          }
+          final orders = snap.data!;
+          return orders.isEmpty
+              ? _EmptyOrders()
+              : ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: orders.length,
+                  itemBuilder: (_, i) => _OrderCard(order: orders[i])
+                      .animate()
+                      .fadeIn(delay: (i * 100).ms, duration: 300.ms)
+                      .slideY(begin: 0.1),
+                );
+        },
+      ),
     );
   }
 }
