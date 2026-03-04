@@ -11,7 +11,15 @@
       "WebSearch",
       "Bash(rm:*)",
       "Bash(powershell:*)",
-      "Bash(mkdir:*)"
+      "Bash(mkdir:*)",
+      "Bash(start:*)",
+      "Bash(npm install:*)",
+      "Bash(npx jest:*)",
+      "Bash(\"/c/Users/uklim/AppData/Local/Android/Sdk/platform-tools/adb.exe\":*)",
+      "Bash(\"/c/Users/uklim/AppData/Local/Android/Sdk/platform-tools/adb.exe\" devices:*)",
+      "Bash(/c/Users/uklim/AppData/Local/Android/Sdk/platform-tools/adb.exe devices:*)",
+      "Bash(/c/Users/uklim/AppData/Local/Android/Sdk/platform-tools/adb.exe:*)",
+      "Bash(tasklist:*)"
     ]
   }
 }

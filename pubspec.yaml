@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   cupertino_icons: ^1.0.8
 
   # ─── State Management & Navigation ───────────────────────────
@@ -41,7 +43,7 @@ dependencies:
 
   # ─── Utils ────────────────────────────────────────────────────
   shared_preferences: ^2.3.3      # Local storage (cart, prefs)
-  intl: ^0.19.0                   # Currency & date formatting
+  intl: 0.20.2                   # Currency & date formatting (includes Russian)
   url_launcher: ^6.3.0            # Open product source links
   path_provider: ^2.1.4           # Local file paths
 

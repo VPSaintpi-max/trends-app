@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../core/providers/theme_provider.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: const Color(0xFF0A0A0A),
       appBar: AppBar(
@@ -34,78 +36,78 @@ class ProfileScreen extends StatelessWidget {
 
             // Menu sections
             _MenuSection(
-              title: 'Orders',
+              title: 'Заказы',
               items: [
                 _MenuItem(
                   icon: Icons.receipt_long_outlined,
-                  label: 'My Orders',
+                  label: 'Мои заказы',
                   trailing: _Badge('3'),
                   onTap: () => context.push('/orders'),
                 ),
                 _MenuItem(
                   icon: Icons.local_shipping_outlined,
-                  label: 'Track Delivery',
+                  label: 'Отследить доставку',
                   onTap: () => context.push('/orders'),
                 ),
               ],
             ).animate().fadeIn(delay: 150.ms),
 
             _MenuSection(
-              title: 'Account',
+              title: 'Аккаунт',
               items: [
                 _MenuItem(
                   icon: Icons.person_outline,
-                  label: 'Personal Info',
+                  label: 'Личные данные',
                   onTap: () {},
                 ),
                 _MenuItem(
                   icon: Icons.location_on_outlined,
-                  label: 'Saved Addresses',
+                  label: 'Адреса доставки',
                   onTap: () {},
                 ),
                 _MenuItem(
                   icon: Icons.credit_card_outlined,
-                  label: 'Payment Methods',
+                  label: 'Способы оплаты',
                   onTap: () {},
                 ),
               ],
             ).animate().fadeIn(delay: 200.ms),
 
             _MenuSection(
-              title: 'Preferences',
+              title: 'Настройки',
               items: [
                 _MenuItem(
                   icon: Icons.notifications_outlined,
-                  label: 'Notifications',
+                  label: 'Уведомления',
                   trailing: _Toggle(),
                   onTap: () {},
                 ),
                 _MenuItem(
                   icon: Icons.language_outlined,
-                  label: 'Language',
-                  trailingText: 'English',
+                  label: 'Язык',
+                  trailingText: 'Русский',
                   onTap: () {},
                 ),
                 _MenuItem(
                   icon: Icons.dark_mode_outlined,
-                  label: 'Dark Mode',
-                  trailing: _Toggle(value: true),
-                  onTap: () {},
+                  label: 'Тёмная тема',
+                  trailing: _ThemeToggle(ref: ref),
+                  onTap: () => ref.read(themeProvider.notifier).toggle(),
                 ),
               ],
             ).animate().fadeIn(delay: 250.ms),
 
             _MenuSection(
-              title: 'Support',
+              title: 'Поддержка',
               items: [
                 _MenuItem(
                   icon: Icons.help_outline,
-                  label: 'Help Center',
+                  label: 'Центр помощи',
                   onTap: () {},
                 ),
                 _MenuItem(
                   icon: Icons.info_outline,
-                  label: 'About Trends',
+                  label: 'О приложении Trends',
                   trailingText: 'v1.0.0',
                   onTap: () {},
                 ),
@@ -116,7 +118,7 @@ class ProfileScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               child: OutlinedButton.icon(
-                onPressed: () => _showSignOutDialog(context),
+                onPressed: () => _showSignOutDialog(context, ref),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: const Color(0xFFFF3B5C),
                   side:
@@ -126,7 +128,7 @@ class ProfileScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14)),
                 ),
                 icon: const Icon(Icons.logout, size: 18),
-                label: const Text('Sign Out',
+                label: const Text('Выйти',
                     style: TextStyle(fontWeight: FontWeight.bold)),
               ),
             ).animate().fadeIn(delay: 350.ms),
@@ -136,22 +138,17 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  void _showSignOutDialog(BuildContext context) {
+  void _showSignOutDialog(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Sign Out?',
-            style: TextStyle(color: Colors.white)),
-        content: const Text('You will be signed out of your account.',
-            style: TextStyle(color: Colors.white60)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Выйти из аккаунта?'),
+        content: const Text('Вы будете выключены из своего аккаунта.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel',
-                style: TextStyle(color: Colors.white54)),
+            child: const Text('Отмена'),
           ),
           TextButton(
             onPressed: () async {
@@ -159,7 +156,7 @@ class ProfileScreen extends StatelessWidget {
               await Supabase.instance.client.auth.signOut();
               if (context.mounted) context.go('/');
             },
-            child: const Text('Sign Out',
+            child: const Text('Выйти',
                 style: TextStyle(
                     color: Color(0xFFFF3B5C),
                     fontWeight: FontWeight.bold)),
@@ -429,6 +426,23 @@ class _Toggle extends StatelessWidget {
     return Switch(
       value: value,
       onChanged: (_) {},
+      activeThumbColor: const Color(0xFFFF3B5C),
+      activeTrackColor: const Color(0xFFFF3B5C).withValues(alpha: 0.4),
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
+  }
+}
+
+class _ThemeToggle extends ConsumerWidget {
+  final WidgetRef ref;
+  const _ThemeToggle({required this.ref});
+
+  @override
+  Widget build(BuildContext context, WidgetRef r) {
+    final isDark = r.watch(themeProvider) == ThemeMode.dark;
+    return Switch(
+      value: isDark,
+      onChanged: (_) => r.read(themeProvider.notifier).toggle(),
       activeThumbColor: const Color(0xFFFF3B5C),
       activeTrackColor: const Color(0xFFFF3B5C).withValues(alpha: 0.4),
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
