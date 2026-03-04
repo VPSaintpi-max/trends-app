@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../models/product.dart';
 import '../../services/product_service.dart';
 import '../../services/cart_service.dart';
+import 'widgets/video_player_widget.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final String productId;
@@ -21,6 +22,7 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
 
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   int _imageIndex = 0;
+  bool _showVideo = true;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +37,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               product: product,
               imageIndex: _imageIndex,
               onImageChanged: (i) => setState(() => _imageIndex = i),
+              showVideo: _showVideo && product.videoUrl != null,
+              onToggleVideo: product.videoUrl != null
+                  ? () => setState(() => _showVideo = !_showVideo)
+                  : null,
             ),
             _ProductInfo(product: product),
           ],
@@ -62,11 +68,15 @@ class _ImageAppBar extends StatelessWidget {
   final Product product;
   final int imageIndex;
   final ValueChanged<int> onImageChanged;
+  final bool showVideo;
+  final VoidCallback? onToggleVideo;
 
   const _ImageAppBar({
     required this.product,
     required this.imageIndex,
     required this.onImageChanged,
+    required this.showVideo,
+    this.onToggleVideo,
   });
 
   @override
@@ -79,8 +89,8 @@ class _ImageAppBar extends StatelessWidget {
         onTap: () => context.pop(),
         child: Container(
           margin: const EdgeInsets.all(8),
-          decoration:
-              const BoxDecoration(color: Colors.black54, shape: BoxShape.circle),
+          decoration: const BoxDecoration(
+              color: Colors.black54, shape: BoxShape.circle),
           child: const Icon(Icons.arrow_back_ios_new,
               color: Colors.white, size: 18),
         ),
@@ -88,41 +98,50 @@ class _ImageAppBar extends StatelessWidget {
       flexibleSpace: FlexibleSpaceBar(
         background: Stack(
           children: [
-            CarouselSlider(
-              items: product.images
-                  .map((url) => CachedNetworkImage(
-                        imageUrl: url,
-                        fit: BoxFit.cover,
-                        width: double.infinity,
-                        placeholder: (_, __) =>
-                            Container(color: const Color(0xFF1A1A1A)),
-                      ))
-                  .toList(),
-              options: CarouselOptions(
-                height: 380,
-                viewportFraction: 1.0,
-                enableInfiniteScroll: product.images.length > 1,
-                onPageChanged: (i, _) => onImageChanged(i),
+            // Video or Image carousel
+            if (showVideo && product.videoUrl != null)
+              Positioned.fill(
+                child: ProductVideoPlayer(videoUrl: product.videoUrl!),
+              )
+            else ...[
+              CarouselSlider(
+                items: product.images
+                    .map((url) => CachedNetworkImage(
+                          imageUrl: url,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          placeholder: (_, __) =>
+                              Container(color: const Color(0xFF1A1A1A)),
+                        ))
+                    .toList(),
+                options: CarouselOptions(
+                  height: 380,
+                  viewportFraction: 1.0,
+                  enableInfiniteScroll: product.images.length > 1,
+                  onPageChanged: (i, _) => onImageChanged(i),
+                ),
               ),
-            ),
-            if (product.images.length > 1)
-              Positioned(
-                bottom: 20,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: AnimatedSmoothIndicator(
-                    activeIndex: imageIndex,
-                    count: product.images.length,
-                    effect: const WormEffect(
-                      dotWidth: 8,
-                      dotHeight: 8,
-                      activeDotColor: Color(0xFFFF3B5C),
-                      dotColor: Colors.white30,
+              if (product.images.length > 1)
+                Positioned(
+                  bottom: 20,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: AnimatedSmoothIndicator(
+                      activeIndex: imageIndex,
+                      count: product.images.length,
+                      effect: const WormEffect(
+                        dotWidth: 8,
+                        dotHeight: 8,
+                        activeDotColor: Color(0xFFFF3B5C),
+                        dotColor: Colors.white30,
+                      ),
                     ),
                   ),
                 ),
-              ),
+            ],
+
+            // Gradient overlay
             Positioned(
               bottom: 0,
               left: 0,
@@ -138,6 +157,45 @@ class _ImageAppBar extends StatelessWidget {
                 ),
               ),
             ),
+
+            // Video / Photos toggle button
+            if (onToggleVideo != null)
+              Positioned(
+                top: 12,
+                right: 12,
+                child: GestureDetector(
+                  onTap: onToggleVideo,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.black54,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Colors.white24),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          showVideo
+                              ? Icons.photo_library_outlined
+                              : Icons.play_circle_outline,
+                          color: Colors.white,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          showVideo ? 'Photos' : 'Video',
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
