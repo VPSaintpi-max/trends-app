@@ -1,7 +1,7 @@
 class AppConstants {
   static const String backendUrl = String.fromEnvironment(
     'BACKEND_URL',
-    defaultValue: 'http://10.0.2.2:3000',
+    defaultValue: 'https://backend-production-ed1b.up.railway.app',
   );
 
   static const String stripePublishableKey = String.fromEnvironment(

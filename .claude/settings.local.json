@@ -19,7 +19,30 @@
       "Bash(\"/c/Users/uklim/AppData/Local/Android/Sdk/platform-tools/adb.exe\" devices:*)",
       "Bash(/c/Users/uklim/AppData/Local/Android/Sdk/platform-tools/adb.exe devices:*)",
       "Bash(/c/Users/uklim/AppData/Local/Android/Sdk/platform-tools/adb.exe:*)",
-      "Bash(tasklist:*)"
+      "Bash(tasklist:*)",
+      "Bash(emulator:*)",
+      "Bash(~/AppData/Local/Android/Sdk/platform-tools/adb devices:*)",
+      "Bash(python3:*)",
+      "Bash(python:*)",
+      "Bash(node:*)",
+      "Bash(taskkill:*)",
+      "Bash(gh --version 2>&1 && railway --version 2>&1)",
+      "Bash(npm list:*)",
+      "Bash(railway --version 2>&1)",
+      "Bash(echo \"PORT=3000\nSTRIPE_SECRET_KEY=sk_test_...\nSTRIPE_WEBHOOK_SECRET=whsec_...\nSUPABASE_URL=https://your-project.supabase.co\nSUPABASE_SERVICE_KEY=eyJ...\" > \"C:\\\\Users\\\\uklim\\\\Desktop\\\\New project\\\\flutter_application_1\\\\backend\\\\.env.example\")",
+      "Bash(cd \"C:\\\\Users\\\\uklim\\\\Desktop\\\\New project\\\\flutter_application_1\\\\backend\" && railway login 2>&1)",
+      "Bash(cd \"C:\\\\Users\\\\uklim\\\\Desktop\\\\New project\\\\flutter_application_1\\\\backend\" && railway login --token 562e3c01-3efe-4e60-a34b-4e9289e89413 2>&1)",
+      "Bash(cd \"C:\\\\Users\\\\uklim\\\\Desktop\\\\New project\\\\flutter_application_1\\\\backend\" && RAILWAY_TOKEN=562e3c01-3efe-4e60-a34b-4e9289e89413 railway whoami 2>&1)",
+      "Bash(cd \"C:/Users/uklim/Desktop/New project/flutter_application_1/backend\" && RAILWAY_TOKEN=16f67efd-2769-4e4b-81dd-9a3827fa2ba6 railway whoami 2>&1)",
+      "Bash(railway login:*)",
+      "Bash(mkdir -p ~/.railway && echo '{\"token\":\"16f67efd-2769-4e4b-81dd-9a3827fa2ba6\"}' > ~/.railway/config.json && railway whoami 2>&1)",
+      "Bash(railway up:*)",
+      "Bash(PROJECT_ID=\"aec89089-f111-4cfe-8c3a-0d786bde5fa5\"\ncurl -s -X POST https://backboard.railway.com/graphql/v2 \\\\\n  -H \"Authorization: Bearer 16f67efd-2769-4e4b-81dd-9a3827fa2ba6\" \\\\\n  -H \"Content-Type: application/json\" \\\\\n  -d \"{\\\\\"query\\\\\":\\\\\"mutation { serviceCreate\\(input: { projectId: \\\\\\\\\\\\\"$PROJECT_ID\\\\\\\\\\\\\", name: \\\\\\\\\\\\\"api\\\\\\\\\\\\\" }\\) { id name } }\\\\\"}\" 2>&1)",
+      "Bash(railway --version 2>&1 && git --version 2>&1)",
+      "Bash(railway whoami:*)",
+      "Bash(git config:*)",
+      "Bash(cd \"C:\\\\Users\\\\uklim\\\\Desktop\\\\New project\\\\flutter_application_1\\\\backend\" && RAILWAY_TOKEN=15e144f3-f609-49af-a779-b280f3941e00 railway whoami 2>&1)",
+      "Bash(sleep 5 && node -e \"fetch\\('https://backend-production-ed1b.up.railway.app/health'\\).then\\(r=>r.json\\(\\)\\).then\\(console.log\\).catch\\(e=>console.log\\('Error:',e.message\\)\\)\" 2>&1)"
     ]
   }
 }
