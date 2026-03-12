@@ -4,6 +4,7 @@ class Product {
   final String id;
   final String title;
   final String description;
+  final String? descriptionRu;
   final double price;
   final String sourceUrl;
   final ProductSource source;
@@ -17,6 +18,7 @@ class Product {
     required this.id,
     required this.title,
     required this.description,
+    this.descriptionRu,
     required this.price,
     required this.sourceUrl,
     required this.source,
@@ -27,10 +29,14 @@ class Product {
     required this.scoredAt,
   });
 
+  String localizedDescription(bool isRu) =>
+      isRu && descriptionRu != null ? descriptionRu! : description;
+
   factory Product.fromJson(Map<String, dynamic> json) => Product(
         id: json['id'] as String,
         title: json['title'] as String,
         description: (json['description'] as String?) ?? '',
+        descriptionRu: json['description_ru'] as String?,
         price: (json['price'] as num).toDouble(),
         sourceUrl: json['source_url'] as String,
         source: _parseSource(json['source'] as String?),

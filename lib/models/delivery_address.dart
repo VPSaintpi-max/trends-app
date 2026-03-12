@@ -3,6 +3,7 @@ class DeliveryAddress {
   final String phone;
   final String country;
   final String city;
+  final String? district;
   final String street;
   final String zipCode;
 
@@ -11,6 +12,7 @@ class DeliveryAddress {
     required this.phone,
     required this.country,
     required this.city,
+    this.district,
     required this.street,
     required this.zipCode,
   });
@@ -21,6 +23,7 @@ class DeliveryAddress {
         phone: json['phone'] as String,
         country: json['country'] as String,
         city: json['city'] as String,
+        district: json['district'] as String?,
         street: json['street'] as String,
         zipCode: json['zip_code'] as String,
       );
@@ -30,11 +33,15 @@ class DeliveryAddress {
         'phone': phone,
         'country': country,
         'city': city,
+        if (district != null) 'district': district,
         'street': street,
         'zip_code': zipCode,
       };
 
-  String get formatted => '$street, $city, $country $zipCode';
+  String get formatted {
+    final parts = [street, ?district, city, country, zipCode];
+    return parts.join(', ');
+  }
 }
 
 // Варианты доставки

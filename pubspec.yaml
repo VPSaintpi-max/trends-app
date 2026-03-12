@@ -49,6 +49,9 @@ dependencies:
 
   # ─── Notifications ────────────────────────────────────────────
   flutter_local_notifications: ^17.2.3  # Order status notifications
+  geolocator: ^14.0.2
+  geocoding: ^4.0.0
+  app_links: ^6.3.3              # OAuth deep link callback
 
 dev_dependencies:
   flutter_test:

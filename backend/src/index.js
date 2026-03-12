@@ -21,9 +21,9 @@ app.use('/webhooks', webhooksRouter);
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
-// Run trend detection every 6 hours
-cron.schedule('0 */6 * * *', async () => {
-  console.log('Running TrendService...');
+// Run trend detection every day at 03:00 UTC
+cron.schedule('0 3 * * *', async () => {
+  console.log('Running daily TrendService...');
   const trendService = new TrendService();
   await trendService.run();
 });

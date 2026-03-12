@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../services/product_service.dart';
+import '../../core/theme/theme_extensions.dart';
+import '../../core/l10n/app_strings.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -12,7 +14,13 @@ class SplashScreen extends ConsumerStatefulWidget {
 }
 
 class _SplashScreenState extends ConsumerState<SplashScreen> {
-  String _status = 'Finding trending products...';
+  String? _statusKey; // 'scanning' | 'found' | null
+
+  String _resolveStatus(S s) {
+    if (_statusKey == 'scanning') return s.splashScanning;
+    if (_statusKey == 'found') return s.splashFound;
+    return s.splashTagline;
+  }
 
   @override
   void initState() {
@@ -24,12 +32,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     await Future.delayed(const Duration(milliseconds: 800));
     if (!mounted) return;
 
-    setState(() => _status = 'Scanning Amazon, AliExpress, Temu...');
+    setState(() => _statusKey = 'scanning');
 
     try {
       await ref.read(trendingProductsProvider.future);
       if (!mounted) return;
-      setState(() => _status = 'Trends found! ✨');
+      setState(() => _statusKey = 'found');
       await Future.delayed(const Duration(milliseconds: 600));
       if (mounted) context.go('/home');
     } catch (_) {
@@ -40,7 +48,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0A),
+      backgroundColor: context.appBg,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -68,9 +76,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
             // Tagline
             Text(
-              'Shop what\'s hot right now',
+              ref.s.splashTagline,
               style: TextStyle(
-                color: Colors.white.withOpacity(0.4),
+                color: context.appSubtext,
                 fontSize: 14,
                 letterSpacing: 1.5,
               ),
@@ -91,28 +99,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 400),
               child: Text(
-                _status,
-                key: ValueKey(_status),
+                _resolveStatus(ref.s),
+                key: ValueKey(_statusKey),
                 style: TextStyle(
-                  color: Colors.white.withOpacity(0.5),
+                  color: context.appSubtext,
                   fontSize: 13,
                 ),
               ),
             ).animate().fadeIn(delay: 700.ms),
 
-            const SizedBox(height: 80),
-
-            // Source badges
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _SourceBadge('🛒', 'Amazon'),
-                const SizedBox(width: 12),
-                _SourceBadge('🧧', 'AliExpress'),
-                const SizedBox(width: 12),
-                _SourceBadge('🛍️', 'Temu'),
-              ],
-            ).animate().fadeIn(delay: 900.ms),
           ],
         ),
       ),
@@ -148,7 +143,7 @@ class _LoadingDotsState extends State<_LoadingDots>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _controller,
-      builder: (_, __) {
+      builder: (context, child) {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: List.generate(3, (i) {
@@ -161,7 +156,7 @@ class _LoadingDotsState extends State<_LoadingDots>
               height: 8 * scale,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFFFF3B5C).withOpacity(opacity.clamp(0.2, 1.0)),
+                color: const Color(0xFFFF3B5C).withValues(alpha: opacity.clamp(0.2, 1.0)),
               ),
             );
           }),
@@ -182,12 +177,12 @@ class _SourceBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.white12),
+        border: Border.all(color: context.appBorder.withValues(alpha: 0.5)),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         '$emoji $name',
-        style: const TextStyle(color: Colors.white38, fontSize: 12),
+        style: TextStyle(color: context.appHint, fontSize: 12),
       ),
     );
   }

@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../models/product.dart';
+import '../../../core/l10n/app_strings.dart';
 
-class ProductCard extends StatelessWidget {
+class ProductCard extends ConsumerWidget {
   final Product product;
   final VoidCallback onAddToCart;
 
@@ -16,7 +18,8 @@ class ProductCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.s;
     return GestureDetector(
       onTap: () => context.push('/product/${product.id}'),
       child: Stack(
@@ -121,7 +124,7 @@ class ProductCard extends StatelessWidget {
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                    _AddToCartButton(onTap: onAddToCart),
+                    _AddToCartButton(onTap: onAddToCart, s: s),
                   ],
                 ),
               ],
@@ -132,20 +135,10 @@ class ProductCard extends StatelessWidget {
           Positioned(
             right: 16,
             top: MediaQuery.of(context).size.height * 0.4,
-            child: Column(
-              children: [
-                _SideAction(
-                  icon: Icons.shopping_cart_outlined,
-                  label: 'Cart',
-                  onTap: onAddToCart,
-                ),
-                const SizedBox(height: 20),
-                _SideAction(
-                  icon: Icons.info_outline,
-                  label: 'Details',
-                  onTap: () => context.push('/product/${product.id}'),
-                ),
-              ],
+            child: _SideAction(
+              icon: Icons.info_outline,
+              label: s.aboutItem,
+              onTap: () => context.push('/product/${product.id}'),
             ),
           ),
         ],
@@ -190,7 +183,8 @@ class _ScoreBadge extends StatelessWidget {
 
 class _AddToCartButton extends StatefulWidget {
   final VoidCallback onTap;
-  const _AddToCartButton({required this.onTap});
+  final S s;
+  const _AddToCartButton({required this.onTap, required this.s});
 
   @override
   State<_AddToCartButton> createState() => _AddToCartButtonState();
@@ -226,7 +220,7 @@ class _AddToCartButtonState extends State<_AddToCartButton> {
           size: 18,
         ),
         label: Text(
-          _added ? 'Added!' : 'Add to Cart',
+          _added ? widget.s.addedToCart : widget.s.addToCart,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),

@@ -5,6 +5,9 @@ import 'package:badges/badges.dart' as badges;
 import 'package:shimmer/shimmer.dart';
 import '../../services/product_service.dart';
 import '../../services/cart_service.dart';
+import '../../core/providers/location_provider.dart';
+import '../../core/providers/locale_provider.dart';
+import '../../core/l10n/app_strings.dart';
 import 'widgets/product_card.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -28,20 +31,59 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final productsAsync = ref.watch(trendingProductsProvider);
     final cartCount = ref.watch(cartProvider).length;
+    final locationAsync = ref.watch(locationProvider);
+    final s = ref.s;
+
+    // City label for AppBar
+    final cityLabel = locationAsync.when(
+      data: (loc) {
+        if (loc == null) return null;
+        final isRu = ref.read(localeProvider).languageCode == 'ru';
+        return isRu ? loc.displayCity : loc.displayCityEn;
+      },
+      loading: () => null,
+      error: (e, st) => null,
+    );
 
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: const Text(
-          'TRENDS',
-          style: TextStyle(
-            color: Color(0xFFFF3B5C),
-            fontWeight: FontWeight.w900,
-            fontSize: 22,
-            letterSpacing: 4,
-          ),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'TRENDS',
+              style: TextStyle(
+                color: Color(0xFFFF3B5C),
+                fontWeight: FontWeight.w900,
+                fontSize: 22,
+                letterSpacing: 4,
+              ),
+            ),
+            if (cityLabel != null)
+              GestureDetector(
+                onTap: () => context.push('/profile'),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.location_on, color: Colors.white54, size: 11),
+                    const SizedBox(width: 2),
+                    Text(
+                      cityLabel,
+                      style: const TextStyle(
+                        color: Colors.white54,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w400,
+                        letterSpacing: 0,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ),
         actions: [
           // Cart icon with badge
@@ -51,15 +93,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               showBadge: cartCount > 0,
               badgeContent: Text(
                 '$cartCount',
-                style:
-                    const TextStyle(color: Colors.white, fontSize: 10),
+                style: const TextStyle(color: Colors.white, fontSize: 10),
               ),
               badgeStyle: const badges.BadgeStyle(
                 badgeColor: Color(0xFFFF3B5C),
               ),
               child: IconButton(
-                icon: const Icon(Icons.shopping_cart_outlined,
-                    color: Colors.white),
+                icon: const Icon(Icons.shopping_cart_outlined, color: Colors.white),
                 onPressed: () => context.push('/cart'),
               ),
             ),
@@ -85,7 +125,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ref.read(cartProvider.notifier).addItem(products[i]);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('${products[i].title} added to cart'),
+                      content: Text('${products[i].title} — ${s.addedToCart}'),
                       backgroundColor: const Color(0xFF1A1A1A),
                       behavior: SnackBarBehavior.floating,
                       duration: const Duration(seconds: 1),
@@ -131,13 +171,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const Icon(Icons.wifi_off, color: Colors.white24, size: 48),
               const SizedBox(height: 16),
               Text(
-                'Could not load trends',
-                style: TextStyle(color: Colors.white.withOpacity(0.5)),
+                s.noTrends,
+                style: const TextStyle(color: Colors.white54),
               ),
               const SizedBox(height: 12),
               ElevatedButton(
                 onPressed: () => ref.refresh(trendingProductsProvider),
-                child: const Text('Retry'),
+                child: Text(s.retry),
               ),
             ],
           ),

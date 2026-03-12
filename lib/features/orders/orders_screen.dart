@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../models/order.dart';
+import '../../core/theme/theme_extensions.dart';
+import '../../core/l10n/app_strings.dart';
 
 // Mock orders for development
 final _mockOrders = [
@@ -46,13 +49,12 @@ final _mockOrders = [
   ),
 ];
 
-class OrdersScreen extends StatelessWidget {
+class OrdersScreen extends ConsumerWidget {
   const OrdersScreen({super.key});
 
   Future<List<Order>> _fetchOrders() async {
     try {
-      final userId =
-          Supabase.instance.client.auth.currentUser?.id;
+      final userId = Supabase.instance.client.auth.currentUser?.id;
       if (userId == null) return _mockOrders;
       final data = await Supabase.instance.client
           .from('orders')
@@ -67,12 +69,13 @@ class OrdersScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.s;
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0A),
+      backgroundColor: context.appBg,
       appBar: AppBar(
-        title: const Text('My Orders',
-            style: TextStyle(color: Colors.white)),
+        title: Text(s.myOrders, style: TextStyle(color: context.appText)),
+        backgroundColor: context.appBg,
       ),
       body: FutureBuilder<List<Order>>(
         future: _fetchOrders(),
@@ -84,11 +87,11 @@ class OrdersScreen extends StatelessWidget {
           }
           final orders = snap.data!;
           return orders.isEmpty
-              ? _EmptyOrders()
+              ? _EmptyOrders(s: s)
               : ListView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: orders.length,
-                  itemBuilder: (_, i) => _OrderCard(order: orders[i])
+                  itemBuilder: (_, i) => _OrderCard(order: orders[i], s: s)
                       .animate()
                       .fadeIn(delay: (i * 100).ms, duration: 300.ms)
                       .slideY(begin: 0.1),
@@ -102,35 +105,37 @@ class OrdersScreen extends StatelessWidget {
 // ─── Empty state ───────────────────────────────────────────────────────────
 
 class _EmptyOrders extends StatelessWidget {
+  final S s;
+  const _EmptyOrders({required this.s});
+
   @override
   Widget build(BuildContext context) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.receipt_long_outlined,
-              size: 80, color: Colors.white12),
+          Icon(Icons.receipt_long_outlined,
+              size: 80, color: context.appBorder.withValues(alpha: 0.5)),
           const SizedBox(height: 20),
-          const Text('No orders yet',
+          Text(s.noOrders,
               style: TextStyle(
-                  color: Colors.white54,
+                  color: context.appSubtext,
                   fontSize: 18,
                   fontWeight: FontWeight.w500)),
           const SizedBox(height: 8),
-          const Text('Your orders will appear here',
-              style: TextStyle(color: Colors.white30, fontSize: 14)),
+          Text(s.continueShopping,
+              style: TextStyle(color: context.appHint, fontSize: 14)),
           const SizedBox(height: 32),
           ElevatedButton(
             onPressed: () => context.go('/home'),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFFF3B5C),
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 32, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(25)),
             ),
-            child: const Text('Start Shopping',
-                style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(s.continueShopping,
+                style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ).animate().fadeIn(duration: 400.ms),
@@ -142,14 +147,15 @@ class _EmptyOrders extends StatelessWidget {
 
 class _OrderCard extends StatelessWidget {
   final Order order;
-  const _OrderCard({required this.order});
+  final S s;
+  const _OrderCard({required this.order, required this.s});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
+        color: context.appSurface,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
@@ -165,16 +171,16 @@ class _OrderCard extends StatelessWidget {
                   children: [
                     Text(
                       'Order #${order.id}',
-                      style: const TextStyle(
-                          color: Colors.white,
+                      style: TextStyle(
+                          color: context.appText,
                           fontWeight: FontWeight.bold,
                           fontSize: 15),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       DateFormat('MMM d, yyyy').format(order.createdAt),
-                      style: const TextStyle(
-                          color: Colors.white38, fontSize: 12),
+                      style: TextStyle(
+                          color: context.appHint, fontSize: 12),
                     ),
                   ],
                 ),
@@ -190,7 +196,7 @@ class _OrderCard extends StatelessWidget {
           ),
 
           const SizedBox(height: 16),
-          const Divider(color: Color(0xFF2A2A2A), height: 1),
+          Divider(color: context.appBorder, height: 1),
 
           // Items list
           Padding(
@@ -213,16 +219,16 @@ class _OrderCard extends StatelessWidget {
                           Expanded(
                             child: Text(
                               '${item['qty']}x ${item['title']}',
-                              style: const TextStyle(
-                                  color: Colors.white70, fontSize: 13),
+                              style: TextStyle(
+                                  color: context.appSubtext, fontSize: 13),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           Text(
                             '\$${((item['price'] as double) * (item['qty'] as int)).toStringAsFixed(2)}',
-                            style: const TextStyle(
-                                color: Colors.white54, fontSize: 13),
+                            style: TextStyle(
+                                color: context.appSubtext, fontSize: 13),
                           ),
                         ],
                       ),
@@ -231,7 +237,7 @@ class _OrderCard extends StatelessWidget {
             ),
           ),
 
-          const Divider(color: Color(0xFF2A2A2A), height: 1),
+          Divider(color: context.appBorder, height: 1),
 
           // Footer: delivery + total
           Padding(
@@ -241,20 +247,20 @@ class _OrderCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.local_shipping_outlined,
-                        color: Colors.white38, size: 16),
+                    Icon(Icons.local_shipping_outlined,
+                        color: context.appHint, size: 16),
                     const SizedBox(width: 6),
                     Text(
                       order.deliveryCost == 0
-                          ? 'Free delivery'
-                          : 'Delivery \$${order.deliveryCost.toStringAsFixed(2)}',
-                      style: const TextStyle(
-                          color: Colors.white38, fontSize: 12),
+                          ? s.freeDelivery
+                          : '${s.delivery} \$${order.deliveryCost.toStringAsFixed(2)}',
+                      style: TextStyle(
+                          color: context.appHint, fontSize: 12),
                     ),
                   ],
                 ),
                 Text(
-                  'Total: \$${order.total.toStringAsFixed(2)}',
+                  '${s.total}: \$${order.total.toStringAsFixed(2)}',
                   style: const TextStyle(
                     color: Color(0xFFFF3B5C),
                     fontWeight: FontWeight.bold,
@@ -285,7 +291,7 @@ class _StatusBadge extends StatelessWidget {
       case 'paid':
         return const Color(0xFFFF9800);
       default:
-        return Colors.white38;
+        return Colors.grey;
     }
   }
 
@@ -348,11 +354,13 @@ class _TrackingBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // tracking labels are short and universal — kept in English for both locales
+    // If you want to localize, pass S here too
     const steps = [
       (Icons.receipt_outlined, 'Placed'),
       (Icons.payments_outlined, 'Paid'),
       (Icons.local_shipping_outlined, 'Shipped'),
-      (Icons.home_outlined, 'Delivered'),
+      (Icons.home_outlined, 'Done'),
     ];
 
     return Row(
@@ -374,19 +382,19 @@ class _TrackingBar extends StatelessWidget {
                         shape: BoxShape.circle,
                         color: isDone
                             ? const Color(0xFFFF3B5C)
-                            : const Color(0xFF2A2A2A),
+                            : context.appBorder,
                       ),
                       child: Icon(
                         steps[i].$1,
                         size: 16,
-                        color: isDone ? Colors.white : Colors.white24,
+                        color: isDone ? Colors.white : context.appBorder.withValues(alpha: 0.5),
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       steps[i].$2,
                       style: TextStyle(
-                        color: isDone ? Colors.white70 : Colors.white24,
+                        color: isDone ? context.appSubtext : context.appBorder.withValues(alpha: 0.5),
                         fontSize: 10,
                       ),
                     ),
@@ -400,7 +408,7 @@ class _TrackingBar extends StatelessWidget {
                     margin: const EdgeInsets.only(bottom: 16),
                     color: i < step
                         ? const Color(0xFFFF3B5C)
-                        : const Color(0xFF2A2A2A),
+                        : context.appBorder,
                   ),
                 ),
             ],

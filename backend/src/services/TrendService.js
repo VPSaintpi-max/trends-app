@@ -27,9 +27,9 @@ class TrendService {
   filterByScore(products) {
     return products
       .map((p) => ({ ...p, score: this.calculateScore(p) }))
-      .filter((p) => p.score >= 31)
+      .filter((p) => p.score >= 50 && p.score <= 78) // emerging only
       .sort((a, b) => b.score - a.score)
-      .slice(0, 50);
+      .slice(0, 100);
   }
 
   async fetchAmazonTrending() {
@@ -128,6 +128,7 @@ class TrendService {
       for (const product of topProducts) {
         await this._saveProduct(product);
       }
+      console.log(`Saved ${topProducts.length} products to Supabase`);
     }
   }
 
@@ -136,16 +137,18 @@ class TrendService {
       .from('products')
       .upsert({
         title: product.title,
-        description: product.title,
+        description: product.description || product.title,
         price: product.price * 1.4, // 40% markup
         source_url: product.sourceUrl,
+        source: product.source || 'unknown',
         images: product.images,
         trend_score: product.score,
         sales_growth: product.salesGrowth,
         review_velocity: product.reviewVelocity,
         search_interest: product.searchInterest,
-        rating: product.rating,
+        rating: Math.min(5, product.rating),
         scored_at: new Date().toISOString(),
+        batch_date: new Date().toISOString().split('T')[0],
       })
       .select()
       .single();
